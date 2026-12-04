@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Menú</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input, select {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Bienvenido</h2>
+        <p>Aquí podrás dar de alta tus grupos, materias, profesores y las preguntas para tus evaluaciones, asignar a cada profesor su materia en cada grupo y contestar la encuesta de evaluación docente.</p>
+        <p>Usa los botones de arriba para moverte entre las secciones.</p>
+    </div>
+
+</body>
+</html>

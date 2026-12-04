@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Asignación de Profesores</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input, select {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        .btn-quitar {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #ccc;
+            margin-top: 0;
+            padding: 4px 10px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            color: #333333;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        #mensaje {
+            margin-top: 12px;
+            min-height: 20px;
+            font-size: 14px;
+        }
+        .aviso {
+            background-color: #fff8e1;
+            border: 1px solid #e0c36a;
+            border-radius: 4px;
+            padding: 8px;
+            color: #333333;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Asignación de Profesores</h2>
+        <p>Asigna un profesor a cada combinación de grupo y materia. Un grupo no puede tener la misma materia dos veces.</p>
+        <hr>
+
+        {% if not grupos or not materias or not profesores %}
+        <p class="aviso">Para asignar necesitas tener registrados al menos un grupo, una materia y un profesor.</p>
+        {% endif %}
+
+        <form name="frmAsignacion" onsubmit="return false;">
+            <label for="grupo">Grupo:</label>
+            <select id="grupo" name="grupo">
+                <option value="">-- Selecciona --</option>
+                {% for g in grupos %}
+                <option value="{{ g.clave }}">{{ g.clave }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+
+            <label for="materia">Materia:</label>
+            <select id="materia" name="materia">
+                <option value="">-- Selecciona --</option>
+                {% for m in materias %}
+                <option value="{{ m.clave }}">{{ m.clave }} - {{ m.nombre }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+
+            <label for="profesor">Profesor:</label>
+            <select id="profesor" name="profesor">
+                <option value="">-- Selecciona --</option>
+                {% for p in profesores %}
+                <option value="{{ p.clave }}">{{ p.clave }} - {{ p.nombre }} {{ p.ap_paterno }} {{ p.ap_materno }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+
+            <button type="button" onclick="asignar()">Asignar</button>
+        </form>
+
+        <p id="mensaje"></p>
+
+        <label>Asignaciones registradas:</label>
+        <table>
+            <thead>
+                <tr><th>Grupo</th><th>Materia</th><th>Profesor</th><th>Acción</th></tr>
+            </thead>
+            <tbody>
+                {% for a in asignaciones %}
+                <tr>
+                    <td>{{ a.clave_grupo }}</td>
+                    <td>{{ a.clave_materia }} - {{ a.materia }}</td>
+                    <td>{{ a.profesor }}</td>
+                    <td><button type="button" class="btn-quitar" data-id="{{ a.id_asignacion }}" onclick="quitarAsignacion(this.getAttribute('data-id'))">Quitar</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">Aún no hay asignaciones registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        function mostrarMensaje(texto, esError) {
+            var msg = document.getElementById("mensaje");
+            msg.textContent = texto;
+            msg.style.color = esError ? "#b00020" : "#1b7f3b";
+        }
+
+        function marcarError(texto, caja) {
+            mostrarMensaje("Error: " + texto, true);
+            alert("Error: " + texto);
+            if (caja) {
+                caja.focus();
+            }
+        }
+
+        function asignar() {
+            var cajaGrupo = document.getElementById("grupo");
+            var cajaMateria = document.getElementById("materia");
+            var cajaProfesor = document.getElementById("profesor");
+
+            if (cajaGrupo.value === "") {
+                marcarError("Selecciona un grupo.", cajaGrupo);
+                return;
+            }
+            if (cajaMateria.value === "") {
+                marcarError("Selecciona una materia.", cajaMateria);
+                return;
+            }
+            if (cajaProfesor.value === "") {
+                marcarError("Selecciona un profesor.", cajaProfesor);
+                return;
+            }
+
+            var resumen = cajaGrupo.value + " | " + cajaMateria.value + " | " +
+                cajaProfesor.options[cajaProfesor.selectedIndex].text;
+
+            enviarJSON("/api/asignaciones", {
+                clave_grupo: cajaGrupo.value,
+                clave_materia: cajaMateria.value,
+                clave_profesor: cajaProfesor.value
+            }).then(function (r) {
+                if (!r.ok) {
+                    marcarError(r.error, document.getElementById(r.campo));
+                    return;
+                }
+                guardado("Asignación registrada: " + resumen);
+            }).catch(falloConexion);
+        }
+
+        function quitarAsignacion(id) {
+            enviarJSON("/api/asignaciones/" + encodeURIComponent(id), null, "DELETE").then(function (r) {
+                if (!r.ok) {
+                    marcarError(r.error, null);
+                    return;
+                }
+                guardado("Asignación eliminada.");
+            }).catch(falloConexion);
+        }
+
+        window.addEventListener("load", function () {
+            var mensaje = leerGuardado();
+            if (mensaje) {
+                mostrarMensaje(mensaje, false);
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Evaluación Docente</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input, select, textarea {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        button:disabled {
+            background-color: #999999;
+            cursor: not-allowed;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            color: #333333;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        th.num, td.num {
+            text-align: center;
+            width: 50px;
+        }
+        td.num input {
+            margin: 0;
+            padding: 0;
+            cursor: pointer;
+        }
+        tr.falta td {
+            background-color: #fdecea;
+        }
+        textarea {
+            width: 100%;
+            max-width: 500px;
+            height: 70px;
+            resize: vertical;
+        }
+        #mensaje {
+            margin-top: 12px;
+            min-height: 20px;
+            font-size: 14px;
+        }
+        .ayuda {
+            font-size: 12px;
+            color: #666666;
+            margin: 4px 0 0 0;
+        }
+        .aviso {
+            background-color: #fff8e1;
+            border: 1px solid #e0c36a;
+            border-radius: 4px;
+            padding: 8px;
+            color: #333333;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Evaluación Docente</h2>
+        <p>Elige tu grupo, la materia y el profesor, y califica cada pregunta del 5 al 10 (5 es la calificación más baja y 10 la más alta). La encuesta es anónima.</p>
+        <hr>
+
+        {% if asignaciones|length == 0 %}
+        <p class="aviso">Todavía no hay profesores asignados a grupos. Registra las asignaciones primero.</p>
+        {% elif preguntas|length != 12 %}
+        <p class="aviso">El catálogo de preguntas tiene {{ preguntas|length }} de 12 preguntas. Completa el catálogo para poder evaluar.</p>
+        {% endif %}
+
+        <form name="frmEncuesta" onsubmit="return false;">
+            <label for="grupo">Grupo:</label>
+            <select id="grupo" name="grupo" onchange="cambiaGrupo()">
+                <option value="">-- Selecciona --</option>
+                {% for g in grupos %}
+                <option value="{{ g }}">{{ g }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+
+            <label for="materia">Materia:</label>
+            <select id="materia" name="materia" onchange="cambiaMateria()">
+                <option value="">-- Selecciona un grupo --</option>
+            </select>
+            <br><br>
+
+            <label for="profesor">Profesor:</label>
+            <select id="profesor" name="profesor">
+                <option value="">-- Selecciona una materia --</option>
+            </select>
+            <br><br>
+
+            <label>Preguntas:</label>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pregunta</th>
+                        <th class="num">5</th><th class="num">6</th><th class="num">7</th><th class="num">8</th><th class="num">9</th><th class="num">10</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in preguntas %}
+                    <tr id="fila-{{ p.numero }}">
+                        <td>{{ p.numero }}. {{ p.texto }}</td>
+                        {% for v in range(5, 11) %}
+                        <td class="num"><input type="radio" name="p{{ p.numero }}" value="{{ v }}" aria-label="Pregunta {{ p.numero }}, calificación {{ v }}"></td>
+                        {% endfor %}
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7">Aún no hay preguntas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <br>
+
+            <label for="comentario">Comentario (opcional):</label>
+            <br>
+            <textarea id="comentario" name="comentario" maxlength="200" oninput="contarComentario()"></textarea>
+            <p class="ayuda"><span id="contador">0</span> de 200 caracteres.</p>
+            <br>
+
+            <button type="button" id="btnEnviar" onclick="enviarEncuesta()" {% if asignaciones|length == 0 or preguntas|length != 12 %}disabled{% endif %}>Enviar encuesta</button>
+            <button type="button" onclick="limpiarFormulario()">Limpiar</button>
+        </form>
+
+        <p id="mensaje"></p>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        var asignaciones = {{ asignaciones|tojson }};
+        var numerosPregunta = {{ preguntas|map(attribute='numero')|list|tojson }};
+
+        function mostrarMensaje(texto, esError) {
+            var msg = document.getElementById("mensaje");
+            msg.textContent = texto;
+            msg.style.color = esError ? "#b00020" : "#1b7f3b";
+        }
+
+        function marcarError(texto, caja) {
+            mostrarMensaje("Error: " + texto, true);
+            alert("Error: " + texto);
+            if (caja) {
+                caja.focus();
+            }
+        }
+
+        function llenarSelect(caja, textoInicial, opciones) {
+            caja.innerHTML = "";
+            var inicial = document.createElement("option");
+            inicial.value = "";
+            inicial.textContent = textoInicial;
+            caja.appendChild(inicial);
+            for (var i = 0; i < opciones.length; i++) {
+                var op = document.createElement("option");
+                op.value = opciones[i].valor;
+                op.textContent = opciones[i].texto;
+                caja.appendChild(op);
+            }
+        }
+
+        // Grupo -> materias que tiene ese grupo
+        function cambiaGrupo() {
+            var grupo = document.getElementById("grupo").value;
+            var opciones = [];
+            if (grupo !== "") {
+                for (var i = 0; i < asignaciones.length; i++) {
+                    if (asignaciones[i].grupo === grupo) {
+                        opciones.push({ valor: asignaciones[i].clave_materia, texto: asignaciones[i].materia });
+                    }
+                }
+            }
+            llenarSelect(document.getElementById("materia"),
+                grupo === "" ? "-- Selecciona un grupo --" : "-- Selecciona --", opciones);
+            llenarSelect(document.getElementById("profesor"), "-- Selecciona una materia --", []);
+        }
+
+        // Grupo + materia -> profesor asignado
+        function cambiaMateria() {
+            var grupo = document.getElementById("grupo").value;
+            var materia = document.getElementById("materia").value;
+            var cajaProfesor = document.getElementById("profesor");
+            var opciones = [];
+            if (materia !== "") {
+                for (var i = 0; i < asignaciones.length; i++) {
+                    if (asignaciones[i].grupo === grupo && asignaciones[i].clave_materia === materia) {
+                        opciones.push({ valor: String(asignaciones[i].id), texto: asignaciones[i].profesor });
+                    }
+                }
+            }
+            llenarSelect(cajaProfesor,
+                materia === "" ? "-- Selecciona una materia --" : "-- Selecciona --", opciones);
+            if (opciones.length === 1) {
+                cajaProfesor.value = opciones[0].valor;
+            }
+        }
+
+        function contarComentario() {
+            document.getElementById("contador").textContent = document.getElementById("comentario").value.length;
+        }
+
+        function enviarEncuesta() {
+            var cajaGrupo = document.getElementById("grupo");
+            var cajaMateria = document.getElementById("materia");
+            var cajaProfesor = document.getElementById("profesor");
+            var cajaComentario = document.getElementById("comentario");
+
+            if (cajaGrupo.value === "") {
+                marcarError("Selecciona tu grupo.", cajaGrupo);
+                return;
+            }
+            if (cajaMateria.value === "") {
+                marcarError("Selecciona la materia.", cajaMateria);
+                return;
+            }
+            if (cajaProfesor.value === "") {
+                marcarError("Selecciona el profesor.", cajaProfesor);
+                return;
+            }
+
+            // Todas las preguntas son obligatorias: se marcan en rojo las que faltan
+            var respuestas = {};
+            var faltan = [];
+            for (var i = 0; i < numerosPregunta.length; i++) {
+                var n = numerosPregunta[i];
+                var marcada = document.querySelector('input[name="p' + n + '"]:checked');
+                var fila = document.getElementById("fila-" + n);
+                if (marcada) {
+                    respuestas[n] = marcada.value;
+                    fila.classList.remove("falta");
+                } else {
+                    faltan.push(n);
+                    fila.classList.add("falta");
+                }
+            }
+            if (faltan.length > 0) {
+                marcarError("Faltan por contestar las preguntas: " + faltan.join(", ") + ".", null);
+                return;
+            }
+
+            if (cajaComentario.value.length > 200) {
+                marcarError("El comentario no debe pasar de 200 caracteres.", cajaComentario);
+                return;
+            }
+
+            enviarJSON("/api/encuestas", {
+                id_asignacion: cajaProfesor.value,
+                respuestas: respuestas,
+                comentario: cajaComentario.value
+            }).then(function (r) {
+                if (!r.ok) {
+                    marcarError(r.error, document.getElementById(r.campo));
+                    return;
+                }
+                alert("Encuesta registrada. ¡Gracias por tu evaluación!");
+                guardado("Encuesta registrada. ¡Gracias por tu evaluación!");
+            }).catch(falloConexion);
+        }
+
+        function limpiarFormulario() {
+            document.forms["frmEncuesta"].reset();
+            cambiaGrupo();
+            contarComentario();
+            var filas = document.querySelectorAll("tr.falta");
+            for (var i = 0; i < filas.length; i++) {
+                filas[i].classList.remove("falta");
+            }
+            mostrarMensaje("", false);
+        }
+
+        window.addEventListener("load", function () {
+            var mensaje = leerGuardado();
+            if (mensaje) {
+                mostrarMensaje(mensaje, false);
+            }
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo de Materias</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input[type="text"] {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        input[type="text"]::placeholder {
+            color: #999999;
+            font-style: italic;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            color: #333333;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+        .btn-quitar {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #ccc;
+            margin-top: 0;
+            padding: 4px 10px;
+        }
+        #mensaje {
+            margin-top: 12px;
+            min-height: 20px;
+            font-size: 14px;
+        }
+        .ayuda {
+            font-size: 12px;
+            color: #666666;
+            margin: 4px 0 0 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Catálogo de Materias</h2>
+        <p>Alta de materias</p>
+        <hr>
+
+        <form name="frmMateria" onsubmit="return false;">
+            <label for="claveMat">Clave de la materia:</label>
+            <input type="text" id="claveMat" name="claveMat" maxlength="10" placeholder="Ej. Cve-CI">
+            <p class="ayuda">Formato: Cve- seguido de la abreviatura del nombre (2 a 6 letras).</p>
+            <br>
+
+            <label for="nomMat">Nombre de la materia:</label>
+            <input type="text" id="nomMat" name="nomMat" maxlength="100" placeholder="Ej. Cálculo Integral">
+            <p class="ayuda">Debe iniciar con mayúscula.</p>
+            <br>
+
+            <button type="button" onclick="agregarMateria()">Agregar materia</button>
+            <button type="button" onclick="limpiarFormulario()">Limpiar</button>
+        </form>
+
+        <p id="mensaje"></p>
+
+        <label>Materias registradas:</label>
+        <table>
+            <thead>
+                <tr>
+                    <th>Clave</th>
+                    <th>Materia</th>
+                    <th>Acción</th>
+                </tr>
+            </thead>
+            <tbody id="tablaMaterias">
+                {% for m in materias %}
+                <tr>
+                    <td>{{ m.clave }}</td>
+                    <td>{{ m.nombre }}</td>
+                    <td><button type="button" class="btn-quitar" data-clave="{{ m.clave }}" onclick="quitarMateria(this.getAttribute('data-clave'))">Quitar</button></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3">Aún no hay materias registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        // Convierte a mayúsculas, al instante, lo que se escribe después de "Cve-"
+        document.getElementById("claveMat").addEventListener("input", function () {
+            var valor = this.value;
+
+            if (valor.length >= 4 && valor.substring(0, 4).toLowerCase() === "cve-") {
+                var pos = this.selectionStart; // conserva la posición del cursor
+                this.value = "Cve-" + valor.substring(4).toUpperCase();
+                this.setSelectionRange(pos, pos);
+            }
+        });
+
+        function mostrarMensaje(texto, esError) {
+            var msg = document.getElementById("mensaje");
+            msg.textContent = texto;
+            msg.style.color = esError ? "#b00020" : "#1b7f3b";
+        }
+
+        // Muestra el error en pantalla y también como alerta
+        function marcarError(texto, caja) {
+            mostrarMensaje("Error: " + texto, true);
+            alert("Error: " + texto);
+            if (caja) {
+                caja.focus();
+            }
+        }
+
+        // Quita acentos y pasa a mayúsculas para comparar letras
+        function normalizar(texto) {
+            return texto.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+        }
+
+        // La abreviatura debe salir de letras del nombre, en el mismo orden
+        function abreviaturaValida(abrev, nombre) {
+            var letras = normalizar(nombre).replace(/[^A-Z]/g, "");
+            var pos = 0;
+            for (var i = 0; i < abrev.length; i++) {
+                pos = letras.indexOf(abrev.charAt(i), pos);
+                if (pos === -1) {
+                    return false;
+                }
+                pos++;
+            }
+            return true;
+        }
+
+        function agregarMateria() {
+            var cajaClave = document.getElementById("claveMat");
+            var cajaNom = document.getElementById("nomMat");
+
+            var clave = cajaClave.value.trim();
+            var nombre = cajaNom.value.trim();
+
+            // --- Campos vacíos ---
+            if (clave === "") {
+                marcarError("La clave de la materia es obligatoria. Ejemplo: Cve-CI", cajaClave);
+                return;
+            }
+
+            if (nombre === "") {
+                marcarError("El nombre de la materia es obligatorio. Ejemplo: Cálculo Integral", cajaNom);
+                return;
+            }
+
+            // --- Nombre: no puede iniciar con minúscula ---
+            var primera = nombre.charAt(0);
+            var esMinuscula = (primera === primera.toLowerCase() && primera !== primera.toUpperCase());
+            if (esMinuscula) {
+                marcarError("El nombre de la materia no puede iniciar con minúscula. Ejemplo: Cálculo Integral", cajaNom);
+                return;
+            }
+
+            // --- Clave: Cve- + abreviatura ---
+            if (clave.toLowerCase().indexOf("cve-") !== 0) {
+                marcarError("La clave debe iniciar con \"Cve-\". Ejemplo: Cve-CI", cajaClave);
+                return;
+            }
+
+            var abrev = clave.substring(4).toUpperCase();
+            if (!/^[A-Z]{2,6}$/.test(abrev)) {
+                marcarError("Después de \"Cve-\" escribe una abreviatura de 2 a 6 letras, sin espacios ni números. Ejemplo: Cve-CI", cajaClave);
+                return;
+            }
+
+            if (!abreviaturaValida(abrev, nombre)) {
+                marcarError("La abreviatura \"" + abrev + "\" no corresponde al nombre \"" + nombre + "\". Usa letras del nombre, por ejemplo: Cve-CI", cajaClave);
+                return;
+            }
+
+            clave = "Cve-" + abrev;
+
+            enviarJSON("/api/materias", { clave: clave, nombre: nombre }).then(function (r) {
+                if (!r.ok) {
+                    marcarError(r.error, cajaClave);
+                    return;
+                }
+                alert("Materia registrada correctamente: " + clave + " - " + nombre);
+                guardado("Materia registrada: " + clave + " - " + nombre);
+            }).catch(falloConexion);
+        }
+
+        function quitarMateria(clave) {
+            enviarJSON("/api/materias/" + encodeURIComponent(clave), null, "DELETE").then(function (r) {
+                if (!r.ok) {
+                    marcarError(r.error, null);
+                    return;
+                }
+                guardado("Materia eliminada.");
+            }).catch(falloConexion);
+        }
+
+        window.addEventListener("load", function () {
+            var mensaje = leerGuardado();
+            if (mensaje) {
+                mostrarMensaje(mensaje, false);
+            }
+        });
+
+        function limpiarCampos() {
+            document.getElementById("claveMat").value = "";
+            document.getElementById("nomMat").value = "";
+            document.getElementById("claveMat").focus();
+        }
+
+        function limpiarFormulario() {
+            limpiarCampos();
+            mostrarMensaje("", false);
+        }
+    </script>
+
+</body>
+</html>

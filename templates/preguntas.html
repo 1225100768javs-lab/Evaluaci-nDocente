@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo de Preguntas</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+            display: block;
+        }
+        input {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 100%;
+            max-width: 500px; 
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            color: #333333;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+     <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Catálogo de Preguntas</h2>
+        <p>Alta de preguntas de evaluación (1 al 12)</p>
+        <hr>
+
+        <form name="frmPregunta">
+            <label for="numPreg">Número de pregunta (1 al 12):</label>
+            <input type="text" id="numPreg" name="numPreg" placeholder="Ej. 1">
+            <br><br>
+
+            <label for="txtPreg">Texto de la pregunta:</label>
+            <input type="text" id="txtPreg" name="txtPreg" placeholder="Ej. El profesor expone los contenidos...">
+            <br><br>
+
+            <button type="button" onclick="validarPregunta()">Agregar pregunta</button>
+            <button type="button" onclick="limpiarFormulario()">Limpiar</button>
+        </form>
+
+        <br>
+        <label for="resultado">Pregunta Registrada:</label>
+        <p id="resultado" style="background-color: #ffffff; padding: 8px; 
+               margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; color: #333333;"></p>
+
+        <br>
+        <label>Preguntas registradas:</label>
+        <table>
+            <thead>
+                <tr><th>Número</th><th>Pregunta</th></tr>
+            </thead>
+            <tbody>
+                {% for p in preguntas %}
+                <tr><td>{{ p.numero }}</td><td>{{ p.texto }}</td></tr>
+                {% else %}
+                <tr><td colspan="2">Aún no hay preguntas registradas.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        function validarPregunta() {
+            let cajaNum = document.getElementById("numPreg");
+            let cajaTxt = document.getElementById("txtPreg");
+            let contenedorResultado = document.getElementById("resultado");
+
+            let valorNum = cajaNum.value;
+            let valorTxt = cajaTxt.value;
+
+            if (!/^[0-9]+$/.test(valorNum)) {
+                alert("Error: El número de pregunta debe contener solo números enteros.");
+                cajaNum.focus();
+                return;
+            }
+
+            let numeroEntero = parseInt(valorNum, 10);
+
+            if (numeroEntero < 1 || numeroEntero > 12) {
+                alert("Error: El número de pregunta debe estar entre 1 y 12.");
+                cajaNum.focus();
+                return;
+            }
+
+            if (!/^[A-Z][a-záéíóúñ\s\W]+$/.test(valorTxt)) {
+                alert("Error: La primera letra debe ser mayúscula y el resto minúsculas. Se permiten signos de puntuación y espacios.");
+                cajaTxt.focus();
+                return;
+            }
+
+            enviarJSON("/api/preguntas", {
+                numero: numeroEntero,
+                texto: valorTxt
+            }).then(function (r) {
+                if (!r.ok) {
+                    alert("Error: " + r.error);
+                    let caja = document.getElementById(r.campo === "numero" ? "numPreg" : "txtPreg");
+                    if (caja) { caja.focus(); }
+                    return;
+                }
+                guardado("Pregunta " + numeroEntero + ": " + valorTxt);
+            }).catch(falloConexion);
+        }
+
+        window.addEventListener("load", function () {
+            let mensaje = leerGuardado();
+            if (mensaje) {
+                document.getElementById("resultado").textContent = mensaje;
+            }
+        });
+
+        function limpiarFormulario() {
+            document.getElementById("numPreg").value = "";
+            document.getElementById("txtPreg").value = "";
+            document.getElementById("resultado").textContent = "";
+            document.getElementById("numPreg").focus();
+        }
+    </script>
+
+</body>
+</html>

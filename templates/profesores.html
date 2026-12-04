@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Catálogo de Profesores</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input, select {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 8px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+            color: #333333;
+        }
+        th {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="margin: 20px 20px 0 20px;">
+        <a href="/" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Inicio</button></a>
+        <a href="/grupos" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Grupos</button></a>
+        <a href="/materias" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Materias</button></a>
+        <a href="/profesores" style="text-decoration: none;"><button type="button" style="background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Profesores</button></a>
+        <a href="/preguntas" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Preguntas</button></a>
+        <a href="/asignaciones" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Asignaciones</button></a>
+        <a href="/evaluar" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">{{ 'Resultados' if es_admin else 'Evaluar' }}</button></a>
+        {% if es_admin %}
+        <a href="/admin/logout" style="text-decoration: none;"><button type="button" style="background-color: #b00020; color: white; border: 1px solid #b00020; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Salir de admin</button></a>
+        {% else %}
+        <a href="/admin/login" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;">Admin</button></a>
+        {% endif %}
+    </div>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Catálogo de Profesores</h2>
+        <p>Aqui puedes registrar a los profesores</p>
+        <hr>
+
+        <form name="frmProfesor">
+            <label for="clave">Clave del profesor:</label>
+            <input type="text" id="clave" name="clave" >
+            <br><br>
+            <label for="nombre">Nombre(s):</label>
+            <input type="text" id="nombre" name="nombre" maxlength="40">
+            <br><br>
+            <label for="apPaterno">Apellido paterno:</label>
+            <input type="text" id="apPaterno" name="apPaterno" maxlength="30">
+            <br><br>
+            <label for="apMaterno">Apellido materno:</label>
+            <input type="text" id="apMaterno" name="apMaterno" maxlength="30">
+            <br><br>
+            <label for="correo">Correo electrónico:</label>
+            <input type="text" id="correo" name="correo" maxlength="60">
+            <br><br>
+            <label for="carrera">Carrera:</label>
+            <select id="carrera" name="carrera">
+                <option value="">-- Selecciona --</option>
+                {% for c in carreras %}
+                <option value="{{ c.id_carrera }}">{{ c.nombre }}</option>
+                {% endfor %}
+            </select>
+            <br><br>
+
+            <button type="button" onclick="validarProfesor()">validar</button>
+            <button type="button" onclick="limpiarFormulario()">Limpiar</button>
+        </form>
+
+        <br>
+        <label for="resultado">Profesor Registrado:</label>
+        <p id="resultado" style="background-color: #ffffff; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; color: #333333;"></p>
+
+        <br>
+        <label>Profesores registrados:</label>
+        <table>
+            <thead>
+                <tr><th>Clave</th><th>Nombre</th><th>Correo</th><th>Carrera</th></tr>
+            </thead>
+            <tbody>
+                {% for p in profesores %}
+                <tr><td>{{ p.clave }}</td><td>{{ p.nombre }} {{ p.ap_paterno }} {{ p.ap_materno }}</td><td>{{ p.correo }}</td><td>{{ p.carrera }}</td></tr>
+                {% else %}
+                <tr><td colspan="4">Aún no hay profesores registrados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        // Cuenta las palabras de un apellido sin contar partículas (de, del, la, las, los, y).
+        // Así "De la Cruz" cuenta como 1 apellido y "Pérez López" como 2.
+        function contarApellidos(texto) {
+            return texto.split(/\s+/).filter(function (palabra) {
+                return !/^(de|del|la|las|los|y)$/i.test(palabra);
+            }).length;
+        }
+
+        function validarProfesor() {
+            let cajaClave = document.getElementById("clave");
+            let cajaNombre = document.getElementById("nombre");
+            let cajaPaterno = document.getElementById("apPaterno");
+            let cajaMaterno = document.getElementById("apMaterno");
+            let cajaCorreo = document.getElementById("correo");
+            let cajaCarrera = document.getElementById("carrera");
+            let contenedorResultado = document.getElementById("resultado");
+
+            // Solo letras; cada palabra inicia con mayúscula.
+            // Se permiten partículas en minúscula (de, del, la, las, los, y).
+            let patronNombre = /^[A-ZÁÉÍÓÚÑ][a-záéíóúüñ]+(\s(de|del|la|las|los|y|[A-ZÁÉÍÓÚÑ][a-záéíóúüñ]+))*$/;
+
+            let valorClave = cajaClave.value.trim();
+            let valorNombre = cajaNombre.value.trim();
+            let valorPaterno = cajaPaterno.value.trim();
+            let valorMaterno = cajaMaterno.value.trim();
+            let valorCorreo = cajaCorreo.value;
+            let valorCarrera = cajaCarrera.value;
+
+            if (valorClave === "") {
+                alert("Error: La clave del profesor es obligatoria.");
+                cajaClave.focus();
+                return;
+            }
+
+        
+
+            if (!/^[0-9]+$/.test(valorClave)) {
+                alert("Error: La clave del profesor solo debe contener números. Ejemplo: 12345");
+                cajaClave.focus();
+                return;
+            }
+
+            if (valorNombre === "") {
+                alert("Error: El nombre es obligatorio.");
+                cajaNombre.focus();
+                return;
+            }
+
+            if (!patronNombre.test(valorNombre)) {
+                alert("Error: El nombre solo debe llevar letras y cada palabra debe iniciar con mayúscula.");
+                cajaNombre.focus();
+                return;
+            }
+
+            if (valorPaterno === "") {
+                alert("Error: El apellido paterno es obligatorio.");
+                cajaPaterno.focus();
+                return;
+            }
+
+            if (!patronNombre.test(valorPaterno)) {
+                alert("Error: El apellido paterno solo debe llevar letras y debe iniciar con mayúscula.");
+                cajaPaterno.focus();
+                return;
+            }
+
+            if (contarApellidos(valorPaterno) > 1) {
+                alert("Error: Escribe solo un apellido en el apellido paterno.");
+                cajaPaterno.focus();
+                return;
+            }
+
+            if (valorMaterno === "") {
+                alert("Error: El apellido materno es obligatorio.");
+                cajaMaterno.focus();
+                return;
+            }
+
+            if (!patronNombre.test(valorMaterno)) {
+                alert("Error: El apellido materno solo debe llevar letras y debe iniciar con mayúscula. Ejemplo: López");
+                cajaMaterno.focus();
+                return;
+            }
+
+            if (contarApellidos(valorMaterno) > 1) {
+                alert("Error: Escribe solo un apellido en el apellido materno. Ejemplo: López");
+                cajaMaterno.focus();
+                return;
+            }
+
+            if (valorCorreo === "") {
+                alert("Error: El correo electrónico es obligatorio.");
+                cajaCorreo.focus();
+                return;
+            }
+
+            if (valorCorreo.indexOf("@") < 1 || valorCorreo.indexOf(".") < 0) {
+                alert("Error: Escribe un correo válido. Ejemplo: profesor@correo.com");
+                cajaCorreo.focus();
+                return;
+            }
+
+            if (valorCarrera === "") {
+                alert("Error: Selecciona una carrera.");
+                cajaCarrera.focus();
+                return;
+            }
+
+            let nombreCarrera = cajaCarrera.options[cajaCarrera.selectedIndex].text;
+
+            enviarJSON("/api/profesores", {
+                clave: valorClave,
+                nombre: valorNombre,
+                ap_paterno: valorPaterno,
+                ap_materno: valorMaterno,
+                correo: valorCorreo.trim(),
+                id_carrera: valorCarrera
+            }).then(function (r) {
+                if (!r.ok) {
+                    alert("Error: " + r.error);
+                    let caja = document.getElementById(r.campo === "ap_paterno" ? "apPaterno" : r.campo === "ap_materno" ? "apMaterno" : r.campo);
+                    if (caja) { caja.focus(); }
+                    return;
+                }
+                guardado("Profesor " + valorClave + ": " + valorNombre + " " + valorPaterno + " " + valorMaterno + " | " + valorCorreo.trim() + " | " + nombreCarrera);
+            }).catch(falloConexion);
+        }
+
+        window.addEventListener("load", function () {
+            let mensaje = leerGuardado();
+            if (mensaje) {
+                document.getElementById("resultado").textContent = mensaje;
+            }
+        });
+
+        function limpiarCampos() {
+            document.getElementById("clave").value = "";
+            document.getElementById("nombre").value = "";
+            document.getElementById("apPaterno").value = "";
+            document.getElementById("apMaterno").value = "";
+            document.getElementById("correo").value = "";
+            document.getElementById("carrera").value = "";
+        }
+
+        function limpiarFormulario() {
+            limpiarCampos();
+            document.getElementById("resultado").textContent = "";
+            document.getElementById("clave").focus();
+        }
+    </script>
+
+</body>
+</html>

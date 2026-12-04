@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Iniciar sesión</title>
+    <style type="text/css">
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 40px;
+        }
+        h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #070708;
+            padding-bottom: 8px;
+        }
+        label {
+            color: #333333;
+            margin-top: 15px;
+        }
+        input {
+            padding: 8px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #070708;
+            color: white;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 4px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+        #mensaje {
+            margin-top: 12px;
+            min-height: 20px;
+            font-size: 14px;
+        }
+        .ayuda {
+            font-size: 12px;
+            color: #666666;
+            margin: 4px 0 0 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div style="border: 2px solid #0e0f11; padding: 20px; margin: 20px auto; max-width: 420px; background-color: #ffffff; border-radius: 10px;">
+        <h2>Iniciar sesión</h2>
+        <p>Escribe la clave de tu grupo para contestar la encuesta de evaluación docente.</p>
+
+        <!-- Validación en HTML: required, maxlength y pattern. La misma regla se repite en JavaScript. -->
+        <form name="frmLogin" onsubmit="iniciarSesion(); return false;">
+            <label for="clave">Clave:</label>
+            <br>
+            <input type="text" id="clave" name="clave" maxlength="10" required
+                   pattern="[A-Za-z]{4}[0-9]{3}|[Uu][Tt][Nn][Gg]"
+                   title="Clave de grupo: 4 letras y 3 números. Ejemplo: GTID242"
+                   autocomplete="off" autofocus style="width: 100%; box-sizing: border-box; text-transform: uppercase;">
+            <p class="ayuda">Ejemplo: GTID242</p>
+            <button type="submit" id="btnEntrar">Entrar</button>
+        </form>
+
+        <p id="mensaje"></p>
+    </div>
+
+    <script src="{{ url_for('static', filename='api.js') }}"></script>
+    <script>
+        function mostrarMensaje(texto, esError) {
+            var msg = document.getElementById("mensaje");
+            msg.textContent = texto;
+            msg.style.color = esError ? "#b00020" : "#1b7f3b";
+        }
+
+        // Validación en JavaScript (mismas reglas que el servidor)
+        function iniciarSesion() {
+            var caja = document.getElementById("clave");
+            var clave = caja.value.trim().toUpperCase();
+
+            if (clave === "") {
+                mostrarMensaje("Error: escribe tu clave.", true);
+                caja.focus();
+                return;
+            }
+            if (clave !== "UTNG" && !/^[A-Z]{4}[0-9]{3}$/.test(clave)) {
+                mostrarMensaje("Error: la clave del grupo debe tener 4 letras seguidas de 3 números. Ejemplo: GTID242.", true);
+                caja.focus();
+                return;
+            }
+
+            enviarJSON("/api/login", { clave: clave }).then(function (r) {
+                if (!r.ok) {
+                    mostrarMensaje("Error: " + r.error, true);
+                    caja.focus();
+                    return;
+                }
+                window.location.href = r.destino;
+            }).catch(falloConexion);
+        }
+    </script>
+
+</body>
+</html>

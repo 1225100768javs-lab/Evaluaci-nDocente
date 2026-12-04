@@ -1,0 +1,15 @@
+{% set boton_on = "background-color: #070708; color: white; border: 1px solid #070708; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;" %}
+{% set boton_off = "background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-right: 5px;" %}
+<div style="margin: 20px 20px 0 20px;">
+    {% if rol == "admin" %}
+    {% for ruta, nombre in [("/", "Inicio"), ("/grupos", "Grupos"), ("/materias", "Materias"), ("/profesores", "Profesores"), ("/preguntas", "Preguntas"), ("/asignaciones", "Asignaciones"), ("/evaluar", "Evaluar")] %}
+    <a href="{{ ruta }}" style="text-decoration: none;"><button type="button" style="{{ boton_on if request.path == ruta else boton_off }}">{{ nombre }}</button></a>
+    {% endfor %}
+    {% else %}
+    <a href="/evaluar" style="text-decoration: none;"><button type="button" style="{{ boton_on }}">Evaluar</button></a>
+    {% endif %}
+    <span style="float: right; font-size: 14px; color: #333333;">
+        {% if rol == "admin" %}Administrador{% elif rol == "alumno" %}Grupo {{ grupo_sesion }}{% endif %}
+        <a href="/logout" style="text-decoration: none;"><button type="button" style="background-color: #f8f9fa; color: #333333; border: 1px solid #cccccc; padding: 8px 15px; border-radius: 4px; margin-top: 0px; margin-left: 8px;">Salir</button></a>
+    </span>
+</div>
